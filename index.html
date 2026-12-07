@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="es">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="theme-color" content="#174a3b">
+	<title>El intercambio familiar</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+	<style>
+		:root {
+			color-scheme: light;
+			--green: #174a3b;
+			--green-dark: #10392e;
+			--green-light: #e7f2eb;
+			--coral: #e77961;
+			--ink: #1d302b;
+			--muted: #6d7b75;
+			--line: #e1e9e3;
+			--paper: #fbfcf8;
+			--white: #fff;
+			--shadow: 0 22px 65px rgb(22 57 44 / 10%);
+		}
+		* { box-sizing: border-box; }
+		body {
+			margin: 0;
+			min-height: 100vh;
+			color: var(--ink);
+			background: var(--paper);
+			font: 15px/1.5 "DM Sans", sans-serif;
+		}
+		button, input { font: inherit; }
+		button { cursor: pointer; }
+		.page-shell { min-height: 100vh; display: grid; grid-template-columns: minmax(300px, .86fr) 1.14fr; }
+		.intro {
+			position: relative;
+			display: flex;
+			flex-direction: column;
+			justify-content: space-between;
+			min-height: 100vh;
+			padding: clamp(32px, 6vw, 82px);
+			overflow: hidden;
+			color: white;
+			background-color: var(--green);
+			background-image: radial-gradient(ellipse at 82% 18%, rgb(148 201 156 / 23%), transparent 34%), radial-gradient(ellipse at 4% 91%, rgb(234 130 102 / 18%), transparent 34%), linear-gradient(145deg, #1d5b45, #10392e 75%);
+		}
+		.intro::after {
+			position: absolute;
+			right: -110px;
+			bottom: 12%;
+			width: 310px;
+			height: 310px;
+			border: 1px solid rgb(255 255 255 / 15%);
+			border-radius: 50%;
+			content: "";
+			box-shadow: 0 0 0 38px rgb(255 255 255 / 4%), 0 0 0 78px rgb(255 255 255 / 3%);
+			pointer-events: none;
+		}
+		.brand { display: flex; align-items: center; gap: 12px; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+		.brand-mark { display: grid; width: 38px; height: 38px; place-items: center; border: 1px solid rgb(255 255 255 / 35%); border-radius: 12px; font-family: "Fraunces", serif; font-size: 22px; }
+		.intro-copy { position: relative; z-index: 1; max-width: 470px; margin: 56px 0; animation: arrive .7s both; }
+		.eyebrow { margin: 0 0 18px; color: #b7d9bd; font-size: 12px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+		h1, h2, h3, p { margin-top: 0; }
+		.intro h1 { margin-bottom: 20px; font: 500 clamp(42px, 5vw, 68px)/1.02 "Fraunces", serif; letter-spacing: 0; }
+		.intro-copy > p:last-child { max-width: 360px; margin-bottom: 0; color: #d3e2d8; font-size: 16px; }
+		.intro-foot { position: relative; z-index: 1; color: #b7d0c0; font-size: 12px; }
+		.main { display: grid; min-width: 0; place-items: center; padding: 48px 28px; }
+		.auth-panel { width: min(100%, 430px); animation: arrive .55s .08s both; }
+		.auth-panel h2, .section-title { margin-bottom: 8px; font: 500 34px/1.15 "Fraunces", serif; letter-spacing: 0; }
+		.subheading { margin-bottom: 28px; color: var(--muted); }
+		.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; padding: 5px; margin-bottom: 24px; border-radius: 10px; background: #edf2ed; }
+		.tabs[hidden] { display: none; }
+		.tab { min-height: 40px; border: 0; border-radius: 7px; color: var(--muted); background: transparent; font-size: 14px; font-weight: 600; }
+		.tab[aria-selected="true"] { color: var(--green); background: white; box-shadow: 0 1px 5px rgb(18 49 37 / 10%); }
+		.field { display: grid; gap: 7px; margin-bottom: 16px; }
+		.field[hidden] { display: none; }
+		.field label { font-size: 13px; font-weight: 600; }
+		.field input { width: 100%; min-height: 46px; padding: 0 13px; border: 1px solid #d5dfd8; border-radius: 7px; outline: none; color: var(--ink); background: white; }
+		.field input:focus { border-color: #4b8b68; box-shadow: 0 0 0 3px rgb(75 139 104 / 14%); }
+		.field input[type="file"] { padding: 9px; }
+		.primary, .secondary, .quiet { min-height: 45px; border: 0; border-radius: 7px; font-weight: 700; }
+		.primary { padding: 0 18px; color: white; background: var(--green); }
+		.primary:hover { background: var(--green-dark); }
+		.primary:disabled { cursor: wait; opacity: .65; }
+		.auth-submit { width: 100%; margin-top: 6px; }
+		.auth-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 10px; }
+		.auth-actions[hidden] { display: none; }
+		.notice { min-height: 24px; margin: 14px 0 0; color: var(--muted); font-size: 13px; }
+		.notice.error { color: #ad4535; }
+		.notice.success { color: #276c4c; }
+		.app-shell { display: none; width: min(100%, 960px); align-self: start; padding: 10px 0 36px; }
+		.app-header { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+		.app-brand { display: flex; align-items: center; gap: 11px; color: var(--green); font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+		.app-brand .brand-mark { border-color: #c9dacf; }
+		.account { display: flex; align-items: center; gap: 14px; color: var(--muted); font-size: 13px; }
+		.quiet { min-height: 36px; padding: 0 12px; border: 1px solid var(--line); color: var(--ink); background: white; font-size: 12px; }
+		.welcome { display: flex; align-items: end; justify-content: space-between; gap: 20px; padding: 38px 0 25px; }
+		.welcome .eyebrow { margin-bottom: 9px; color: #548167; }
+		.section-title { margin-bottom: 5px; font-size: clamp(30px, 4vw, 42px); }
+		.welcome p:last-child { margin-bottom: 0; color: var(--muted); }
+		.add-button { display: flex; flex: 0 0 auto; align-items: center; gap: 9px; }
+		.add-button span { font-size: 20px; font-weight: 400; line-height: 1; }
+		.form-wrap { display: none; padding: 22px; margin: 0 0 28px; border: 1px solid var(--line); border-top: 3px solid var(--coral); border-radius: 8px; background: white; box-shadow: 0 8px 26px rgb(22 57 44 / 5%); }
+		.form-wrap h3 { margin-bottom: 18px; font: 500 23px "Fraunces", serif; }
+		.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+		.form-grid .field { margin-bottom: 8px; }
+		.form-actions { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+		.secondary { padding: 0 15px; border: 1px solid var(--line); color: var(--ink); background: white; }
+		.form-notice { margin: 12px 0 0; }
+		.list-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 0 14px; border-bottom: 1px solid var(--line); }
+		.list-heading h3 { margin: 0; font-size: 15px; }
+		.count { color: var(--muted); font-size: 12px; }
+		.options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding-top: 17px; }
+		.option { min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: white; animation: arrive .4s both; }
+		.option-image { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: var(--green-light); }
+		.option-content { padding: 14px; }
+		.option-person { margin-bottom: 4px; color: #548167; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+		.option-title { margin: 0; overflow-wrap: anywhere; font-size: 15px; font-weight: 600; }
+		.option-actions { display: flex; gap: 8px; padding: 0 14px 14px; }
+		.option-actions button { min-height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); background: white; font-size: 12px; font-weight: 600; }
+		.option-actions button:hover, .quiet:hover, .secondary:hover { background: #f2f6f2; }
+		.empty { grid-column: 1 / -1; padding: 36px 20px; border: 1px dashed #cbd9ce; border-radius: 8px; color: var(--muted); text-align: center; }
+		.empty strong { display: block; margin-bottom: 5px; color: var(--ink); }
+		.loading { padding: 24px 0; color: var(--muted); }
+		@keyframes arrive { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+		@media (max-width: 760px) {
+			.page-shell { grid-template-columns: 1fr; }
+			.intro { min-height: auto; padding: 24px 24px 28px; }
+			.intro-copy { margin: 42px 0 22px; }
+			.intro h1 { max-width: 470px; font-size: clamp(39px, 11vw, 55px); }
+			.intro-copy > p:last-child { font-size: 14px; }
+			.intro-foot { display: none; }
+			.main { padding: 32px 22px; }
+			.app-shell { padding-top: 0; }
+			.welcome { align-items: start; flex-direction: column; padding-top: 30px; }
+			.options { grid-template-columns: 1fr; }
+		}
+		@media (max-width: 420px) {
+			.form-grid { grid-template-columns: 1fr; gap: 0; }
+			.app-header { align-items: start; flex-direction: column; }
+			.account { width: 100%; justify-content: space-between; }
+		}
+		@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }
+	</style>
+</head>
+<body>
+	<div class="page-shell">
+		<aside class="intro" aria-label="El intercambio familiar">
+			<div class="brand"><span class="brand-mark" aria-hidden="true">I</span><span>El intercambio familiar</span></div>
+			<div class="intro-copy">
+				<p class="eyebrow">Un detalle pensado para ti</p>
+				<h1>Regalarse<br>se siente mejor<br>en familia.</h1>
+				<p>Comparte tus ideas de regalo y descubre las de todos. Cada quien cuida su propia lista.</p>
+			</div>
+			<div class="intro-foot">Un espacio privado para compartir buenos deseos.</div>
+		</aside>
+		<main class="main">
+			<section class="auth-panel" id="auth-panel" aria-labelledby="auth-title">
+				<h2 id="auth-title">Qué gusto tenerte</h2>
+				<p class="subheading" id="auth-subtitle">Entra a la lista de regalos de la familia.</p>
+				<div class="tabs" id="auth-tabs" role="tablist" aria-label="Acceso">
+					<button class="tab" type="button" role="tab" id="login-tab" aria-selected="true">Iniciar sesión</button>
+					<button class="tab" type="button" role="tab" id="signup-tab" aria-selected="false">Crear cuenta</button>
+				</div>
+				<form id="auth-form">
+					<div id="identity-stage">
+						<div class="field" id="name-field">
+							<label for="display-name">Tu nombre</label>
+							<input id="display-name" name="display-name" autocomplete="name" maxlength="60" required placeholder="Cómo te conoce la familia">
+						</div>
+						<div class="field">
+							<label for="email">Correo electrónico</label>
+							<input id="email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="tu@correo.com">
+						</div>
+						<button class="primary auth-submit" id="send-code-button" type="submit">Enviar clave al correo</button>
+					</div>
+					<div id="code-stage" hidden>
+						<p class="eyebrow" id="code-destination"></p>
+						<div class="field">
+							<label for="otp-code">Clave temporal de 6 dígitos</label>
+							<input id="otp-code" name="otp-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="Código del correo">
+						</div>
+						<button class="primary auth-submit" id="verify-code-button" type="submit">Confirmar código</button>
+						<div class="auth-actions" id="otp-actions" hidden>
+							<button class="secondary" id="change-email" type="button">Volver</button>
+							<button class="quiet" id="resend-code" type="button">Reenviar clave</button>
+						</div>
+					</div>
+					<p class="notice" id="auth-notice" role="status" aria-live="polite"></p>
+				</form>
+			</section>
+
+			<section class="app-shell" id="app-shell" aria-label="Lista familiar">
+				<header class="app-header">
+					<div class="app-brand"><span class="brand-mark" aria-hidden="true">I</span><span>Intercambio familiar</span></div>
+					<div class="account"><span id="account-name"></span><button class="quiet" id="logout-button" type="button">Cerrar sesión</button></div>
+				</header>
+				<div class="welcome">
+					<div><p class="eyebrow">La lista de todos</p><h2 class="section-title">Ideas para regalar</h2><p>Mira las opciones de la familia; solo tú puedes cambiar las tuyas.</p></div>
+					<button class="primary add-button" id="show-form-button" type="button"><span aria-hidden="true">+</span> Agregar opción</button>
+				</div>
+				<form class="form-wrap" id="option-form">
+					<h3 id="form-title">Nueva opción</h3>
+					<div class="form-grid">
+						<div class="field"><label for="option-name">¿Qué te gustaría recibir?</label><input id="option-name" name="option-name" required maxlength="120" placeholder="Por ejemplo, un libro de cocina"></div>
+						<div class="field"><label for="option-image">Imagen</label><input id="option-image" name="option-image" type="file" accept="image/jpeg,image/png,image/webp,image/gif" required><small id="image-help" class="subheading" style="margin:0;font-size:12px">JPG, PNG, WebP o GIF; máximo 5 MB.</small></div>
+					</div>
+					<div class="form-actions"><button class="primary" id="save-option" type="submit">Guardar opción</button><button class="secondary" id="cancel-form" type="button">Cancelar</button></div>
+					<p class="notice form-notice" id="form-notice" role="status" aria-live="polite"></p>
+				</form>
+				<div class="list-heading"><h3>Opciones de la familia</h3><span class="count" id="option-count"></span></div>
+				<div class="options" id="options-list" aria-live="polite"><p class="loading">Cargando opciones…</p></div>
+			</section>
+		</main>
+	</div>
+
+	<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+	<script>
+		// Use the Supabase project's public URL and anon/publishable key. Never put a service-role key here.
+		const SUPABASE_URL = "https://mvrmbolqkrndagwjrplr.supabase.co";
+		const SUPABASE_ANON_KEY = "sb_publishable_zMXBxGn4nSv-LYptee2-DA_WDovWPkR";
+		const STORAGE_BUCKET = "gift-images";
+		const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+		const supabaseReady = window.supabase && SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("TU_") && !SUPABASE_ANON_KEY.includes("TU_");
+		const client = supabaseReady ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+		const authPanel = document.querySelector("#auth-panel");
+		const appShell = document.querySelector("#app-shell");
+		const authForm = document.querySelector("#auth-form");
+		const authNotice = document.querySelector("#auth-notice");
+		const identityStage = document.querySelector("#identity-stage");
+		const codeStage = document.querySelector("#code-stage");
+		const otpField = document.querySelector("#otp-code");
+		const otpActions = document.querySelector("#otp-actions");
+		const authTabs = document.querySelector("#auth-tabs");
+		const tabs = { login: document.querySelector("#login-tab"), signup: document.querySelector("#signup-tab") };
+		const optionForm = document.querySelector("#option-form");
+		const optionsList = document.querySelector("#options-list");
+		let authMode = "login";
+		let otpSentTo = "";
+		let requestedDisplayName = "";
+		let resendCooldownUntil = 0;
+		let resendCooldownTimer = null;
+		let currentUser = null;
+		let editingOption = null;
+		let optionsById = new Map();
+
+		function setNotice(element, message, kind = "") {
+			element.textContent = message;
+			element.className = `notice${kind ? ` ${kind}` : ""}${element === document.querySelector("#form-notice") ? " form-notice" : ""}`;
+		}
+
+		function setAuthMode(mode) {
+			authMode = mode;
+			const signingUp = mode === "signup";
+			tabs.login.setAttribute("aria-selected", String(!signingUp));
+			tabs.signup.setAttribute("aria-selected", String(signingUp));
+			document.querySelector("#auth-title").textContent = signingUp ? "Crea tu cuenta" : "Qué gusto tenerte";
+			document.querySelector("#auth-subtitle").textContent = signingUp
+				? "Escribe tu nombre y correo para recibir una clave temporal."
+				: "Escribe tu nombre y el correo de tu cuenta para recibir una clave.";
+			resetOtpStep();
+			setNotice(authNotice, "");
+		}
+
+		function updateResendCooldown() {
+			const remaining = Math.max(0, Math.ceil((resendCooldownUntil - Date.now()) / 1000));
+			const sendButton = document.querySelector("#send-code-button");
+			const resendButton = document.querySelector("#resend-code");
+			if (remaining > 0) {
+				sendButton.disabled = true;
+				resendButton.disabled = true;
+				resendButton.textContent = `Reenviar en ${remaining}s`;
+				return;
+			}
+			if (resendCooldownTimer) {
+				clearInterval(resendCooldownTimer);
+				resendCooldownTimer = null;
+			}
+			sendButton.disabled = !client;
+			resendButton.disabled = false;
+			resendButton.textContent = "Reenviar clave";
+		}
+
+		function startResendCooldown() {
+			if (resendCooldownTimer) clearInterval(resendCooldownTimer);
+			resendCooldownUntil = Date.now() + 60_000;
+			updateResendCooldown();
+			resendCooldownTimer = window.setInterval(updateResendCooldown, 1000);
+		}
+
+		function resetOtpStep() {
+			otpSentTo = "";
+			requestedDisplayName = "";
+			otpField.value = "";
+			otpField.required = false;
+			identityStage.hidden = false;
+			codeStage.hidden = true;
+			authTabs.hidden = false;
+			otpActions.hidden = true;
+			document.querySelector("#email").disabled = false;
+			document.querySelector("#email").required = true;
+			document.querySelector("#display-name").disabled = false;
+			document.querySelector("#display-name").required = true;
+			document.querySelector("#verify-code-button").disabled = false;
+			document.querySelector("#auth-title").textContent = authMode === "signup" ? "Crea tu cuenta" : "Qué gusto tenerte";
+			document.querySelector("#auth-subtitle").textContent = authMode === "signup"
+				? "Escribe tu nombre y correo para recibir una clave temporal."
+				: "Escribe tu nombre y el correo de tu cuenta para recibir una clave.";
+			updateResendCooldown();
+		}
+
+		function showApp(user) {
+			currentUser = user;
+			authPanel.style.display = "none";
+			appShell.style.display = "block";
+			document.querySelector("#account-name").textContent = user.user_metadata?.display_name || user.email || "Mi cuenta";
+			loadOptions();
+		}
+
+		function showAuth() {
+			currentUser = null;
+			appShell.style.display = "none";
+			authPanel.style.display = "block";
+			optionsList.replaceChildren();
+			optionForm.style.display = "none";
+			authForm.reset();
+			resetOtpStep();
+		}
+
+		function friendlyError(error) {
+			if (/Invalid token|Token has expired|expired/i.test(error.message)) return "La clave no es válida o ya venció. Pide otra e inténtalo de nuevo.";
+			if (/rate limit|too many requests/i.test(error.message)) return "Se enviaron demasiados correos. Espera un momento antes de pedir otra clave.";
+			return error.message || "Ocurrió un error. Intenta de nuevo.";
+		}
+
+		async function requestOtp() {
+			if (Date.now() < resendCooldownUntil) return;
+			const button = document.querySelector("#send-code-button");
+			button.disabled = true;
+			document.querySelector("#resend-code").disabled = true;
+			setNotice(authNotice, "Enviando tu clave…");
+			try {
+				const email = document.querySelector("#email").value.trim();
+				requestedDisplayName = document.querySelector("#display-name").value.trim();
+				const options = { shouldCreateUser: authMode === "signup" };
+				if (authMode === "signup") options.data = { display_name: requestedDisplayName };
+				const { error } = await client.auth.signInWithOtp({ email, options });
+				if (error) throw error;
+				otpSentTo = email;
+				otpField.value = "";
+				document.querySelector("#email").disabled = true;
+				document.querySelector("#display-name").disabled = true;
+				identityStage.hidden = true;
+				codeStage.hidden = false;
+				authTabs.hidden = true;
+				otpField.required = true;
+				otpActions.hidden = false;
+				document.querySelector("#code-destination").textContent = `Enviamos una clave a ${email}`;
+				document.querySelector("#auth-title").textContent = "Revisa tu correo";
+				document.querySelector("#auth-subtitle").textContent = "Escribe aquí la clave temporal de seis dígitos.";
+				setNotice(authNotice, "Revisa también la carpeta de correo no deseado.", "success");
+				startResendCooldown();
+				otpField.focus();
+			} catch (error) {
+				setNotice(authNotice, friendlyError(error), "error");
+				if (/rate limit|too many requests/i.test(error.message)) startResendCooldown();
+			} finally {
+				updateResendCooldown();
+			}
+		}
+
+		async function submitAuth(event) {
+			event.preventDefault();
+			if (!client) return setNotice(authNotice, "Falta configurar Supabase. Revisa las instrucciones de configuración.", "error");
+			if (!otpSentTo) return requestOtp();
+			const button = document.querySelector("#verify-code-button");
+			button.disabled = true;
+			setNotice(authNotice, "Verificando tu clave…");
+			try {
+				const { data, error } = await client.auth.verifyOtp({ email: otpSentTo, token: otpField.value.trim(), type: "email" });
+				if (error) throw error;
+				const { data: profile, error: profileError } = await client.from("profiles").select("display_name").eq("id", data.user.id).single();
+				if (profileError) {
+					await client.auth.signOut();
+					throw profileError;
+				}
+				if (profile.display_name.trim().toLocaleLowerCase() !== requestedDisplayName.toLocaleLowerCase()) {
+					await client.auth.signOut();
+					setNotice(authNotice, "El nombre no coincide con esta cuenta. Verifica los datos y solicita otra clave.", "error");
+					return;
+				}
+				showApp(data.user);
+			} catch (error) {
+				setNotice(authNotice, friendlyError(error), "error");
+			} finally {
+				button.disabled = false;
+			}
+		}
+
+		function safeImageUrl(path) {
+			return client.storage.from(STORAGE_BUCKET).getPublicUrl(path).data.publicUrl;
+		}
+
+		function renderOptions(options) {
+			optionsById = new Map(options.map(option => [option.id, option]));
+			document.querySelector("#option-count").textContent = `${options.length} ${options.length === 1 ? "opción" : "opciones"}`;
+			optionsList.replaceChildren();
+			if (!options.length) {
+				const empty = document.createElement("div");
+				empty.className = "empty";
+				const title = document.createElement("strong");
+				title.textContent = "Todavía no hay opciones";
+				empty.append(title, document.createTextNode("Agrega una idea para que tu familia sepa qué te gustaría."));
+				optionsList.append(empty);
+				return;
+			}
+			for (const option of options) {
+				const card = document.createElement("article");
+				card.className = "option";
+				const image = document.createElement("img");
+				image.className = "option-image";
+				image.src = safeImageUrl(option.image_path);
+				image.alt = option.title;
+				image.loading = "lazy";
+				const content = document.createElement("div");
+				content.className = "option-content";
+				const person = document.createElement("p");
+				person.className = "option-person";
+				person.textContent = option.profiles?.display_name || "Familia";
+				const title = document.createElement("p");
+				title.className = "option-title";
+				title.textContent = option.title;
+				content.append(person, title);
+				card.append(image, content);
+				if (option.user_id === currentUser.id) {
+					const actions = document.createElement("div");
+					actions.className = "option-actions";
+					const edit = document.createElement("button");
+					edit.type = "button";
+					edit.textContent = "Editar";
+					edit.addEventListener("click", () => beginEdit(option));
+					const remove = document.createElement("button");
+					remove.type = "button";
+					remove.textContent = "Eliminar";
+					remove.addEventListener("click", () => deleteOption(option));
+					actions.append(edit, remove);
+					card.append(actions);
+				}
+				optionsList.append(card);
+			}
+		}
+
+		async function loadOptions() {
+			optionsList.innerHTML = '<p class="loading">Cargando opciones…</p>';
+			const { data, error } = await client.from("gift_options").select("id,user_id,title,image_path,created_at,profiles(display_name)").order("created_at", { ascending: false });
+			if (error) {
+				optionsList.replaceChildren();
+				const message = document.createElement("p");
+				message.className = "notice error";
+				message.textContent = `No se pudieron cargar las opciones: ${friendlyError(error)}`;
+				optionsList.append(message);
+				return;
+			}
+			renderOptions(data);
+		}
+
+		function openForm(option = null) {
+			editingOption = option;
+			optionForm.reset();
+			document.querySelector("#form-title").textContent = option ? "Editar opción" : "Nueva opción";
+			document.querySelector("#option-name").value = option?.title || "";
+			document.querySelector("#option-image").required = !option;
+			document.querySelector("#image-help").textContent = option ? "Elige una imagen solo si quieres reemplazar la actual. Máximo 5 MB." : "JPG, PNG, WebP o GIF; máximo 5 MB.";
+			document.querySelector("#save-option").textContent = option ? "Guardar cambios" : "Guardar opción";
+			setNotice(document.querySelector("#form-notice"), "");
+			optionForm.style.display = "block";
+			optionForm.scrollIntoView({ behavior: "smooth", block: "center" });
+			document.querySelector("#option-name").focus({ preventScroll: true });
+		}
+
+		function beginEdit(option) {
+			if (option.user_id !== currentUser.id) return;
+			openForm(option);
+		}
+
+		async function saveOption(event) {
+			event.preventDefault();
+			const file = document.querySelector("#option-image").files[0];
+			if (file && (!file.type.startsWith("image/") || file.size > MAX_IMAGE_BYTES)) {
+				return setNotice(document.querySelector("#form-notice"), "Elige una imagen válida de máximo 5 MB.", "error");
+			}
+			if (!editingOption && !file) return setNotice(document.querySelector("#form-notice"), "Selecciona una imagen para tu opción.", "error");
+			const button = document.querySelector("#save-option");
+			button.disabled = true;
+			setNotice(document.querySelector("#form-notice"), "Guardando…");
+			let uploadedPath = null;
+			try {
+				let imagePath = editingOption?.image_path;
+				if (file) {
+					const safeName = file.name.toLowerCase().replace(/[^a-z0-9._-]/g, "-").slice(-80) || "imagen";
+					imagePath = `${currentUser.id}/${crypto.randomUUID()}-${safeName}`;
+					const { error: uploadError } = await client.storage.from(STORAGE_BUCKET).upload(imagePath, file, { cacheControl: "3600", upsert: false, contentType: file.type });
+					if (uploadError) throw uploadError;
+					uploadedPath = imagePath;
+				}
+				const values = { title: document.querySelector("#option-name").value.trim(), image_path: imagePath };
+				const result = editingOption
+					? await client.from("gift_options").update(values).eq("id", editingOption.id).select("id")
+					: await client.from("gift_options").insert({ ...values, user_id: currentUser.id }).select("id");
+				if (result.error) throw result.error;
+				if (editingOption && file) await client.storage.from(STORAGE_BUCKET).remove([editingOption.image_path]);
+				optionForm.style.display = "none";
+				editingOption = null;
+				await loadOptions();
+			} catch (error) {
+				if (uploadedPath) await client.storage.from(STORAGE_BUCKET).remove([uploadedPath]);
+				setNotice(document.querySelector("#form-notice"), friendlyError(error), "error");
+			} finally {
+				button.disabled = false;
+			}
+		}
+
+		async function deleteOption(option) {
+			if (option.user_id !== currentUser.id || !window.confirm(`¿Eliminar la opción “${option.title}”?`)) return;
+			const { error } = await client.from("gift_options").delete().eq("id", option.id);
+			if (error) return window.alert(friendlyError(error));
+			await client.storage.from(STORAGE_BUCKET).remove([option.image_path]);
+			await loadOptions();
+		}
+
+		tabs.login.addEventListener("click", () => setAuthMode("login"));
+		tabs.signup.addEventListener("click", () => setAuthMode("signup"));
+		authForm.addEventListener("submit", submitAuth);
+		document.querySelector("#resend-code").addEventListener("click", requestOtp);
+		document.querySelector("#change-email").addEventListener("click", () => {
+			resetOtpStep();
+			setNotice(authNotice, "Puedes corregir el correo y pedir otra clave.");
+			document.querySelector("#email").focus();
+		});
+		document.querySelector("#logout-button").addEventListener("click", async () => { await client.auth.signOut(); showAuth(); });
+		document.querySelector("#show-form-button").addEventListener("click", () => openForm());
+		document.querySelector("#cancel-form").addEventListener("click", () => { optionForm.style.display = "none"; editingOption = null; });
+		optionForm.addEventListener("submit", saveOption);
+		setAuthMode("login");
+
+		if (!client) {
+			setNotice(authNotice, "Configura primero Supabase siguiendo supabase-setup.md.", "error");
+			document.querySelector("#send-code-button").disabled = true;
+		} else {
+			client.auth.onAuthStateChange((_event, session) => {
+					if (!session?.user) showAuth();
+			});
+			client.auth.getSession().then(({ data: { session } }) => session ? showApp(session.user) : showAuth());
+		}
+	</script>
+</body>
+</html>
