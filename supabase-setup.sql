@@ -40,6 +40,54 @@ drop policy if exists "Users can delete their own gift options" on public.gift_o
 create policy "Users can delete their own gift options"
   on public.gift_options for delete to authenticated using (user_id = (select auth.uid()));
 
+create table if not exists public.turtle_comments (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  body text not null check (char_length(trim(body)) between 1 and 300),
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.turtle_support (
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  target_key text not null default 'turtle',
+  created_at timestamptz not null default now(),
+  primary key (user_id, target_key)
+);
+
+alter table public.turtle_comments enable row level security;
+alter table public.turtle_support enable row level security;
+
+grant select, insert, delete on public.turtle_comments to authenticated;
+grant select, insert, delete on public.turtle_support to authenticated;
+
+drop policy if exists "Signed-in users can view turtle comments" on public.turtle_comments;
+create policy "Signed-in users can view turtle comments"
+  on public.turtle_comments for select to authenticated using (true);
+
+drop policy if exists "Users can add turtle comments" on public.turtle_comments;
+create policy "Users can add turtle comments"
+  on public.turtle_comments for insert to authenticated
+  with check (user_id = (select auth.uid()));
+
+drop policy if exists "Users can delete their turtle comments" on public.turtle_comments;
+create policy "Users can delete their turtle comments"
+  on public.turtle_comments for delete to authenticated
+  using (user_id = (select auth.uid()));
+
+drop policy if exists "Signed-in users can view turtle hearts" on public.turtle_support;
+create policy "Signed-in users can view turtle hearts"
+  on public.turtle_support for select to authenticated using (true);
+
+drop policy if exists "Users can support the turtle" on public.turtle_support;
+create policy "Users can support the turtle"
+  on public.turtle_support for insert to authenticated
+  with check (user_id = (select auth.uid()) and target_key = 'turtle');
+
+drop policy if exists "Users can remove their turtle heart" on public.turtle_support;
+create policy "Users can remove their turtle heart"
+  on public.turtle_support for delete to authenticated
+  using (user_id = (select auth.uid()) and target_key = 'turtle');
+
 create or replace function public.create_profile_for_new_user()
 returns trigger
 language plpgsql

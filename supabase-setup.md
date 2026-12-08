@@ -29,3 +29,5 @@ En **Authentication → URL Configuration**, configura la dirección publicada c
 Sube `index.html` a la raíz del repositorio de GitHub junto con estos archivos. En GitHub abre **Settings → Pages**, elige la rama y la carpeta raíz (`/root`) y guarda. GitHub Pages publicará el HTML sin backend ni pasos de compilación. También se puede alojar en cualquier servicio de páginas estáticas.
 
 Si abres el HTML antes de configurar Supabase, se mostrará un aviso y el acceso permanecerá desactivado. Después de configurar el proyecto y el envío de correo, prueba crear una cuenta, recibir y usar la clave temporal, guardar una opción con imagen y verificar con otra cuenta que solo aparecen botones de edición en las opciones propias.
+
+El apartado **Apoyar a mi tortuga** usa las tablas `turtle_comments` y `turtle_support` incluidas en `supabase-setup.sql`. Cada cuenta puede publicar comentarios visibles para todos, eliminar sus propios comentarios y activar o quitar un único corazón.
