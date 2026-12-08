@@ -163,6 +163,7 @@
 		.turtle-intro { padding: 24px; border: 1px solid #E8DECB; border-top: 4px solid var(--gold); border-radius: 10px; background: var(--white); }
 		.turtle-intro h2 { margin-bottom: 8px; color: var(--berry); font: 500 34px/1.15 "Fraunces", serif; }
 		.turtle-intro p { margin-bottom: 16px; color: var(--muted); }
+		.turtle-photo { display: block; width: 100%; height: clamp(220px, 38vw, 390px); margin: 0 0 18px; border-radius: 8px; object-fit: cover; object-position: center 58%; background: var(--sage-soft); }
 		.heart-row { display: flex; align-items: center; gap: 10px; }
 		.heart-button { width: 48px; height: 48px; padding: 0; border: 1px solid #DFCDBA; border-radius: 50%; background: var(--white); font-size: 25px; line-height: 1; transition: transform .18s ease, background .18s ease; }
 		.heart-button:hover { transform: scale(1.06); }
@@ -292,8 +293,9 @@
 				</div>
 				<section class="turtle-view" id="turtle-view" hidden>
 					<div class="turtle-intro">
-						<h2 data-i18n="turtleTitle">Apoyar a mi tortuga</h2>
-						<p data-i18n="turtleDescription">Mi tortuga es tranquila, curiosa y llena de personalidad. Cada gesto de apoyo, cariño y compañía significa mucho para ella y para mí.</p>
+						<h2 data-i18n="turtleTitle">Galo, mi tortuga</h2>
+						<img class="turtle-photo" src="img/WhatsApp Image 2026-12-07 at 10.16.45 PM.jpeg" alt="Galo, mi tortuga">
+						<p data-i18n="turtleDescription">Esta es mi tortuga Galo. Quiere formar parte del intercambio, pero como no puede hacerlo por obvias razones, vamos a regalarle amor dejando un corazón y un comentario que él podrá leer después.</p>
 						<div class="heart-row">
 							<button class="heart-button" id="turtle-heart" type="button" aria-label="Dar corazón">♥</button>
 							<span class="heart-count" id="heart-count"></span>
@@ -397,8 +399,8 @@
 				closeImage: "Cerrar imagen",
 				giftIdeasNav: "Ideas de regalo",
 				turtleNav: "Apoyar a mi tortuga",
-				turtleTitle: "Apoyar a mi tortuga",
-				turtleDescription: "Mi tortuga es tranquila, curiosa y llena de personalidad. Cada gesto de apoyo, cariño y compañía significa mucho para ella y para mí.",
+				turtleTitle: "Galo, mi tortuga",
+				turtleDescription: "Esta es mi tortuga Galo. Quiere formar parte del intercambio, pero como no puede hacerlo por obvias razones, vamos a regalarle amor dejando un corazón y un comentario que él podrá leer después.",
 				commentLabel: "Escribe un comentario",
 				commentPlaceholder: "Escribe un mensaje para la tortuga",
 				sendComment: "Publicar comentario",
@@ -481,8 +483,8 @@
 				closeImage: "Close image",
 				giftIdeasNav: "Gift ideas",
 				turtleNav: "Support my turtle",
-				turtleTitle: "Support my turtle",
-				turtleDescription: "My turtle is calm, curious, and full of personality. Every gesture of support, affection, and company means a lot to her and to me.",
+				turtleTitle: "Galo, my turtle",
+				turtleDescription: "This is my turtle Galo. He wants to take part in the exchange, but for obvious reasons he cannot. Let’s show him some love by leaving a heart and a comment that he can read later.",
 				commentLabel: "Write a comment",
 				commentPlaceholder: "Write a message for the turtle",
 				sendComment: "Post comment",
